@@ -260,7 +260,7 @@ Legacy integrations can use `#byVIEWtheme` or a detected `code.light.css` / `cod
 
 When all nine viewer and editor repositories are checked out side by side, run `node .github/scripts/check-family.mjs` from CODE.view to check their shared functions for drift.
 
-Use Node.js 24 LTS and run these commands from the repository root. For playground checks, place sibling checkouts of `spa.js` at `@latest` next to this repository.
+Use Node.js 24 LTS and run these commands from the repository root. For playground checks, check out the companion repositories beside this repository using the tags in [the rendering workflow](.github/workflows/rendering.yml).
 
 ```sh
 npm ci
