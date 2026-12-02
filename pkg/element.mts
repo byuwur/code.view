@@ -14,11 +14,13 @@ export interface ViewElement extends HTMLElement {
   addEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void;
 }
 
+export const CODEview = "by-code-view";
+
 declare global {
-  interface HTMLElementTagNameMap { "by-code-view": ViewElement; }
+  interface HTMLElementTagNameMap { [CODEview]: ViewElement; }
 }
 
-export function defineElement(tagName = "by-code-view"): new () => ViewElement {
+export function defineElement(tagName: string = CODEview): new () => ViewElement {
   const registry = globalThis.customElements;
   if (!registry) throw new Error("Call defineElement() in a browser with Custom Elements support.");
   const installed = registry.get(tagName);

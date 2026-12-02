@@ -77,12 +77,12 @@ await view.ready;
 
 ```jsx
 import React from "react";
-import CODEView from "@byuwur/code.view/react";
+import CODEview from "@byuwur/code.view/react";
 import "@byuwur/code.view/style.css";
 
 export default function App() {
   const value = "const count = 1;";
-  return <CODEView value={value} />;
+  return <CODEview value={value} />;
 }
 ```
 
@@ -96,14 +96,14 @@ export default function App() {
 ```typescript
 import { Component } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import CODEView from "@byuwur/code.view/angular";
+import CODEview from "@byuwur/code.view/angular";
 import "@byuwur/code.view/style.css";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [CODEView],
-  template: '<by-code-view [value]="value" />'
+  imports: [CODEview],
+  template: '<CODEview [value]="value" />'
 })
 class App {
   value = "const count = 1;";
@@ -121,14 +121,14 @@ bootstrapApplication(App).catch(console.error);
 
 ```vue
 <script setup>
-import CODEView from "@byuwur/code.view/vue";
+import CODEview from "@byuwur/code.view/vue";
 import "@byuwur/code.view/style.css";
 
 const value = "const count = 1;";
 </script>
 
 <template>
-  <CODEView :value="value" />
+  <CODEview :value="value" />
 </template>
 ```
 
@@ -141,13 +141,13 @@ const value = "const count = 1;";
 
 ```svelte
 <script>
-  import CODEView from "@byuwur/code.view/svelte";
+  import CODEview from "@byuwur/code.view/svelte";
   import "@byuwur/code.view/style.css";
 
   const value = "const count = 1;";
 </script>
 
-<CODEView {value} />
+<CODEview {value} />
 ```
 
 </details>
@@ -158,12 +158,12 @@ const value = "const count = 1;";
 `src/App.jsx`
 
 ```jsx
-import CODEView from "@byuwur/code.view/solid";
+import CODEview from "@byuwur/code.view/solid";
 import "@byuwur/code.view/style.css";
 
 export default function App() {
   const value = "const count = 1;";
-  return <CODEView value={value} />;
+  return <CODEview value={value} />;
 }
 ```
 
@@ -178,12 +178,12 @@ Use a Preact project with `@preact/preset-vite`, which aliases React to `preact/
 
 ```jsx
 import React from "react";
-import CODEView from "@byuwur/code.view/react";
+import CODEview from "@byuwur/code.view/react";
 import "@byuwur/code.view/style.css";
 
 export function App() {
   const value = "const count = 1;";
-  return <CODEView value={value} />;
+  return <CODEview value={value} />;
 }
 
 export default App;
@@ -200,12 +200,12 @@ export default App;
 "use client";
 
 import React from "react";
-import CODEView from "@byuwur/code.view/react";
+import CODEview from "@byuwur/code.view/react";
 import "@byuwur/code.view/style.css";
 
 export default function App() {
   const value = "const count = 1;";
-  return <CODEView value={value} />;
+  return <CODEview value={value} />;
 }
 ```
 
@@ -218,14 +218,14 @@ export default function App() {
 
 ```vue
 <script setup>
-import CODEView from "@byuwur/code.view/vue";
+import CODEview from "@byuwur/code.view/vue";
 import "@byuwur/code.view/style.css";
 
 const value = "const count = 1;";
 </script>
 
 <template>
-  <CODEView :value="value" />
+  <CODEview :value="value" />
 </template>
 ```
 
@@ -238,13 +238,13 @@ const value = "const count = 1;";
 
 ```svelte
 <script>
-  import CODEView from "@byuwur/code.view/svelte";
+  import CODEview from "@byuwur/code.view/svelte";
   import "@byuwur/code.view/style.css";
 
   const value = "const count = 1;";
 </script>
 
-<CODEView {value} />
+<CODEview {value} />
 ```
 
 </details>
@@ -256,15 +256,14 @@ const value = "const count = 1;";
 
 ```astro
 ---
+import { CODEview } from "@byuwur/code.view/element";
 import "@byuwur/code.view/style.css";
 ---
 
-<by-code-view></by-code-view>
+<CODEview value={"const count = 1;"} />
 <script>
   import { defineElement } from "@byuwur/code.view/element";
   defineElement();
-  const element = document.querySelector("by-code-view");
-  if (element) element.value = "const count = 1;";
 </script>
 ```
 
@@ -273,14 +272,16 @@ import "@byuwur/code.view/style.css";
 <details>
 <summary><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@9e5e637a1951c1e27dd06ca7076fb28ced4e8f77/logo/logo_48x48.png" width="18" alt="" /> Web Components</summary>
 
+The native HTML tag is `<by-code-view>`. `defineElement()` registers it and returns its constructor.
+
 `src/main.js`
 
 ```javascript
 import { defineElement } from "@byuwur/code.view/element";
 import "@byuwur/code.view/style.css";
 
-defineElement();
-const element = document.createElement("by-code-view");
+const CODEview = defineElement();
+const element = new CODEview();
 element.value = "const count = 1;";
 document.body.append(element);
 ```
