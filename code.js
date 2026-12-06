@@ -622,24 +622,28 @@
         i++;
         while (i < end && /\s/.test(source[i]) && !(pendingHeredoc.length && source[i] === "\n")) i++;
       } else if (language === "lua" && (source.startsWith("--[", i) || char === "[") && /^(?:--)?\[=*\[/.test(source.slice(i))) {
+        // Keep the equals signs between Lua's opening brackets so only the matching long-bracket delimiter ends this token.
         const opening = source.slice(i).match(/^(--)?\[(=*)\[/),
           delimiter = `]${opening[2]}]`;
         type = opening[1] ? "comment" : "string";
         const close = source.indexOf(delimiter, i + opening[0].length);
         i = close < 0 ? end : Math.min(end, close + delimiter.length);
       } else if ((language === "rust" && /^(?:br|cr|r)#{0,255}"/.test(source.slice(i))) || (language === "swift" && char === "#" && /^#+"/.test(source.slice(i)))) {
+        // A raw string closes with the opening quote width and hash count. An ordinary quote inside it is part of the string.
         const opening = language === "rust" ? source.slice(i).match(/^(?:br|cr|r)(#*)"/) : source.slice(i).match(/^(#+)("{3}|"{1})/);
         const delimiter = (language === "swift" ? opening[2] : '"') + opening[1];
         type = "string";
         const close = source.indexOf(delimiter, i + opening[0].length);
         i = close < 0 ? end : Math.min(end, close + delimiter.length);
       } else if (language === "cpp" && /^(?:u8|u|U|L)?R"[^\s()\\]{0,16}\(/.test(source.slice(i))) {
+        // Capture the optional C++ raw-string label (at most 16 characters) to find the matching closing parenthesis, label and quote.
         const opening = source.slice(i).match(/^(?:u8|u|U|L)?R"([^\s()\\]{0,16})\(/),
           delimiter = `)${opening[1]}"`;
         type = "string";
         const close = source.indexOf(delimiter, i + opening[0].length);
         i = close < 0 ? end : Math.min(end, close + delimiter.length);
       } else if (language === "csharp" && /^(?:\$*@|@\$|\$*)"/.test(source.slice(i)) && (/^(?:\$*@|@\$)"/.test(source.slice(i)) || /^\$*"{3,}/.test(source.slice(i)))) {
+        // Verbatim strings end at a single undoubled quote. Raw strings use the full opening run of three or more quotes.
         const opening = source.slice(i).match(/^(?:\$*@|@\$)"|^\$*("{3,})/);
         const delimiter = opening[1] || '"';
         type = "string";
@@ -656,6 +660,7 @@
           i++;
         }
       } else if (language === "powershell" && char === "@" && /^@['"]\r?\n/.test(source.slice(i))) {
+        // A PowerShell here-string ends at the start of a line with the opening quote type followed by @.
         const close = new RegExp(`^${source[i + 1]}@(?=\\r?$)`, "gm");
         close.lastIndex = i + 2;
         const match = close.exec(source);
@@ -691,6 +696,7 @@
           if (close >= 0 && close < i) i = close;
         }
       } else if (language === "php" && source.startsWith("<<<", i)) {
+        // The backreference pairs the optional quotes around a PHP heredoc label. Capture the label separately to find its terminator.
         const opening = source.slice(i).match(/^<<<[ \t]*(['"]?)([A-Za-z_]\w*)\1[ \t]*\r?\n/);
         if (opening) {
           type = "string";
@@ -704,6 +710,7 @@
           i += 3;
         }
       } else if ((language === "bash" || profile.heredoc) && source.startsWith("<<", i) && source[i + 2] !== "<") {
+        // Capture the indentation modifier and the optionally quoted label so the heredoc body can be read on subsequent lines.
         const opening = source.slice(i).match(/^<<([-~]?)[ \t]*(['"]?)([A-Za-z_]\w*)\2/);
         if (opening) {
           type = "operator";
@@ -733,6 +740,7 @@
           i++;
         }
       } else if (language === "sql" && char === "$" && /^\$(?:[A-Za-z_]\w*)?\$/.test(source.slice(i))) {
+        // Match the whole SQL dollar delimiter, including any tag, so differently tagged text cannot close the string.
         const delimiter = source.slice(i).match(/^\$(?:[A-Za-z_]\w*)?\$/)[0];
         type = "string";
         const close = source.indexOf(delimiter, i + delimiter.length);
@@ -755,9 +763,11 @@
         continue;
       } else if (["verilog", "systemverilog"].includes(language) && (char === "'" || /\d/.test(char)) && /^(?:\d[\d_]*)?'[sS]?[bBoOdDhH][\da-fA-F_xXzZ?]+|^'[01xXzZ]/.test(source.slice(i))) {
         type = "number";
+        // Read a Verilog literal as one token, including its optional width, signed base and unknown or high-impedance digits.
         i += source.slice(i).match(/^(?:\d[\d_]*)?'[sS]?[bBoOdDhH][\da-fA-F_xXzZ?]+|^'[01xXzZ]/)[0].length;
       } else if (profile.lifetimes && char === "'" && /^'[A-Za-z_]\w*(?![\w'])/.test(source.slice(i)) && !/^'(?:[^'\\]|\\.)'/.test(source.slice(i))) {
         type = "variable";
+        // This branch recognizes a Rust lifetime name after ruling out a quoted character literal.
         i += source.slice(i).match(/^'[A-Za-z_]\w*/)[0].length;
       } else if (profile.templates && char === "`" && depth < 32) {
         let piece = i++;
@@ -835,6 +845,7 @@
         } else while (i < end && /[\w!?@#*.:%-]/.test(source[i])) i++;
         canRegex = false;
       } else if (/\d/.test(char) || (char === "." && /\d/.test(next ?? ""))) {
+        // Match a base-prefixed integer or decimal with optional fraction and exponent before looking for a CSS unit.
         const match = source.slice(i).match(/^(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?[\d_]+)?n?)/);
         i += match?.[0].length || 1;
         type = "number";
@@ -940,6 +951,7 @@
       const line = source.slice(i, end);
       let type = "plain";
       if (language === "diff") {
+        // Classify diff headers before ordinary additions and deletions because file headers also start with plus or minus.
         type = /^(?:@@|diff |index |---|\+\+\+)/.test(line) ? "keyword" : line.startsWith("+") ? "string" : line.startsWith("-") ? "comment" : "plain";
       } else if (/^\s*(`{3,}|~{3,})/.test(line)) {
         const fence = line.match(/^\s*(`{3,}|~{3,})/)[1];
@@ -955,6 +967,7 @@
       } else if (/^\s{0,3}#{1,6}\s|^\s*(?:[-*+] |\d+[.)] |[-*_]{3,}\s*$)/.test(line)) type = "keyword";
       else if (/^\s*>/.test(line)) type = "comment";
       else {
+        // Find inline code, links, images and emphasis on this Markdown line. Gaps between matches become plain text.
         const parts = /`+[^`\n]*`+|!?\[[^\]\n]*\]\([^\n)]*\)|\*{1,3}[^*\n]+\*{1,3}|~~[^~\n]+~~/g;
         let position = i,
           match;
@@ -1018,6 +1031,7 @@
           }
         }
         if (language === "html" && complete && !opening[1] && !selfClosing && ["script", "style"].includes(name)) {
+          // Look for the same raw-text element name followed by whitespace or > so a longer tag name cannot end its body.
           const closing = new RegExp(`</${name}(?=[\\s>])`, "ig");
           closing.lastIndex = i;
           const match = closing.exec(source),
@@ -1055,6 +1069,7 @@
         if (!step.done) tokens.push(step.value);
       } while (!step.done);
       regions.push({ start: match.index, end: step.value, tokens });
+      // Mask PHP with spaces while preserving line breaks and offsets for the surrounding markup tokenizer.
       host.push(source.slice(match.index, step.value).replace(/[^\r\n]/g, " "));
       i = step.value;
       opening.lastIndex = i;
