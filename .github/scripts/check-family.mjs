@@ -1,3 +1,10 @@
+/*
+ * File: .github/scripts/check-family.mjs
+ * Desc: Checks shared conventions across the viewer and editor packages.
+ * Deps: node:assert/strict, node:fs.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /**
  * Compare mirrored functions when all nine standalone projects are checked out side by side.
  * Run node .github/scripts/check-family.mjs from CODE.view.

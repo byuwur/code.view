@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/analytics.cjs
+ * Desc: Checks analytics consent and usage reporting for code.view.
+ * Deps: node:assert/strict, node:fs/promises, node:path, node:test, playwright.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* Website consent lifecycle. All browser requests are fulfilled locally. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");

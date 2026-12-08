@@ -1,3 +1,10 @@
+/*
+ * File: code.themes.css
+ * Desc: Defines optional color palettes for code.view.
+ * Deps: None.
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ */
+
 /* Optional palettes. Load after code.css; Monokai, GitHub, Solarized, and High Contrast are built in. */
 
 /* A namespaced marker lets detached fragments check availability without a DOM probe. */

@@ -1,5 +1,12 @@
 # CODE.view
 
+<!--
+  File: README.md
+  Desc: Introduces CODE.view and documents its usage and setup.
+  Deps: None.
+  Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+-->
+
 Display source with syntax highlighting, language selection, line numbers, wrapping, and copy controls.
 
 ![CODE.view preview](prev.jpg)
