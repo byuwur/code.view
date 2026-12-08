@@ -7,7 +7,7 @@
 
 /* byuwur was here */
 
-/* Monokai is the default. Classes select mode; named data-theme values select a palette.
+/* GitHub is the default. Classes select mode; named data-theme values select a palette.
    data-theme="light" / "dark" remain mode aliases and override mode classes. */
 
 /* ===== VIEWER ===== */
@@ -24,7 +24,7 @@
 @property --by-view-alt {
   syntax: "<color>";
   inherits: true;
-  initial-value: #eed;
+  initial-value: #eff;
 }
 
 /* Keep host layout transitions out; component rules below opt in to motion. */
@@ -134,11 +134,11 @@
 :is(.byCODEdocument, .byCODEblock) .byCODElineNumber {
   flex: 0 0 calc(var(--by-code-line-digits, 3) * 1ch + 1.25rem + 0.0625rem);
   padding: 0 0.625rem;
-  border-right: 0.0625rem solid color-mix(in srgb, var(--by-view-border, #ddc) 50%, #0000);
-  background: color-mix(in srgb, var(--by-view-alt, #eed) 40%, var(--by-view-container-bg, var(--by-view-bg, #ffe)));
+  border-right: 0.0625rem solid color-mix(in srgb, var(--by-view-border, #899) 50%, #0000);
+  background: color-mix(in srgb, var(--by-view-alt, #eff) 40%, var(--by-view-container-bg, var(--by-view-bg, #fff)));
   text-align: right;
   white-space: nowrap;
-  color: var(--by-view-secondary, #665);
+  color: var(--by-view-secondary, #566);
   user-select: none;
 }
 .byCODEdocument .byCODElineNumber {
@@ -163,9 +163,9 @@
   box-sizing: border-box;
   max-width: 100%;
   overflow: auto;
-  border: 0.0625rem solid var(--by-view-border, #ddc);
+  border: 0.0625rem solid var(--by-view-border, #899);
   border-radius: var(--by-view-radius, 0.625rem);
-  background: var(--by-view-container-bg, var(--by-view-bg, #ffe));
+  background: var(--by-view-container-bg, var(--by-view-bg, #fff));
   color: var(--by-view-text, inherit);
   white-space: normal;
 }
@@ -178,9 +178,9 @@
 .byCODEblock > .byCODEstatus {
   display: block;
   padding: 0.375rem 0.625rem;
-  border-bottom: 0.0625rem solid var(--by-view-border, #ddc);
-  background: var(--by-view-container-bg, var(--by-view-alt, #eed));
-  color: var(--by-view-secondary, #665);
+  border-bottom: 0.0625rem solid var(--by-view-border, #899);
+  background: var(--by-view-container-bg, var(--by-view-alt, #eff));
+  color: var(--by-view-secondary, #566);
   font:
     1em/1.4 system-ui,
     sans-serif;
@@ -192,25 +192,25 @@
   content: attr(data-line);
 }
 
-/* Unthemed fragments inherit any host's syntax variables; missing colors use Monokai Light. */
+/* Unthemed fragments inherit any host's syntax variables; missing colors use GitHub Light. */
 :is(.byCODEdocument, .byCODEhighlight) .byCODEcomment {
-  color: var(--by-code-comment, #776);
+  color: var(--by-code-comment, #566);
   font-style: italic;
 }
 :is(.byCODEdocument, .byCODEhighlight) :is(.byCODEkeyword, .byCODEliteral) {
-  color: var(--by-code-keyword, #b15);
+  color: var(--by-code-keyword, #c23);
 }
 :is(.byCODEdocument, .byCODEhighlight) :is(.byCODEstring, .byCODEregex) {
-  color: var(--by-code-string, #670);
+  color: var(--by-code-string, #136);
 }
 :is(.byCODEdocument, .byCODEhighlight) .byCODEnumber {
-  color: var(--by-code-number, #74b);
+  color: var(--by-code-number, #05a);
 }
 :is(.byCODEdocument, .byCODEhighlight) :is(.byCODEproperty, .byCODEattribute, .byCODEvariable, .byCODEfunction) {
-  color: var(--by-code-property, #961);
+  color: var(--by-code-property, #930);
 }
 :is(.byCODEdocument, .byCODEhighlight) .byCODEtag {
-  color: var(--by-code-tag, #b15);
+  color: var(--by-code-tag, #162);
 }
 .byCODEdocument .byVIEWpanel {
   min-width: 0;
@@ -586,70 +586,11 @@
 .byCODEdocument,
 .byCODEdocument.light:not([data-theme="dark"]),
 .byCODEdocument[data-theme="light"],
-:is(.byCODEhighlight, .byCODEblock)[data-theme="monokai"]:not(.dark),
+:is(.byCODEhighlight, .byCODEblock)[data-theme="github"]:not(.dark),
 :is(.byCODEhighlight, .byCODEblock).light:not([data-theme="dark"]),
 :is(.byCODEhighlight, .byCODEblock)[data-theme="light"] {
   color-scheme: light;
   --by-view-toggle-position: -100%;
-  --by-view-muted: #887;
-  --by-view-bg: #ffe;
-  --by-view-text: #222;
-  --by-view-border: #ddc;
-  --by-view-secondary: #665;
-  --by-view-accent: #078;
-  --by-view-alt: #eed;
-  --by-view-string: #670;
-  --by-view-literal: #74b;
-  --by-view-error: #c26;
-}
-.byCODEdocument,
-.byCODEdocument.light:not([data-theme="dark"]),
-.byCODEdocument[data-theme="light"],
-.byCODEhighlight[data-theme="monokai"]:not(.dark),
-.byCODEhighlight.light:not([data-theme="dark"]),
-.byCODEhighlight[data-theme="light"] {
-  --by-code-comment: #776;
-  --by-code-keyword: #b15;
-  --by-code-string: #670;
-  --by-code-number: #74b;
-  --by-code-property: #961;
-  --by-code-tag: #b15;
-}
-
-/* ===== DARK ===== */
-.byCODEdocument.dark:not([data-theme="light"]),
-.byCODEdocument[data-theme="dark"],
-:is(.byCODEhighlight, .byCODEblock).dark:not([data-theme="light"]),
-:is(.byCODEhighlight, .byCODEblock)[data-theme="dark"] {
-  color-scheme: dark;
-  --by-view-toggle-position: 0%;
-  --by-view-muted: #776;
-  --by-view-bg: #222;
-  --by-view-text: #ffe;
-  --by-view-border: #444;
-  --by-view-secondary: #aa8;
-  --by-view-accent: #6de;
-  --by-view-alt: #333;
-  --by-view-string: #ed7;
-  --by-view-literal: #a8f;
-  --by-view-error: #f27;
-}
-.byCODEdocument.dark:not([data-theme="light"]),
-.byCODEdocument[data-theme="dark"],
-.byCODEhighlight.dark:not([data-theme="light"]),
-.byCODEhighlight[data-theme="dark"] {
-  --by-code-comment: #776;
-  --by-code-keyword: #f27;
-  --by-code-string: #ed7;
-  --by-code-number: #a8f;
-  --by-code-property: #ad3;
-  --by-code-tag: #f27;
-}
-
-/* ===== GITHUB ===== */
-/* Light */
-.byCODEdocument[data-theme="github"]:not(.dark),
-:is(.byCODEhighlight, .byCODEblock)[data-theme="github"]:not(.dark) {
   --by-view-muted: #566;
   --by-view-bg: #fff;
   --by-view-text: #222;
@@ -667,17 +608,14 @@
   --by-code-property: #930;
   --by-code-tag: #162;
 }
-.byCODEhighlight[data-theme="github"]:not(.dark) {
-  --by-code-comment: #566;
-  --by-code-keyword: #c23;
-  --by-code-string: #136;
-  --by-code-number: #05a;
-  --by-code-property: #930;
-  --by-code-tag: #162;
-}
-/* Dark */
-.byCODEdocument.dark[data-theme="github"],
-:is(.byCODEhighlight, .byCODEblock).dark[data-theme="github"] {
+
+/* ===== DARK ===== */
+.byCODEdocument.dark:not([data-theme="light"]),
+.byCODEdocument[data-theme="dark"],
+:is(.byCODEhighlight, .byCODEblock).dark:not([data-theme="light"]),
+:is(.byCODEhighlight, .byCODEblock)[data-theme="dark"] {
+  color-scheme: dark;
+  --by-view-toggle-position: 0%;
   --by-view-muted: #999;
   --by-view-bg: #111;
   --by-view-text: #eef;
@@ -695,13 +633,47 @@
   --by-code-property: #fa5;
   --by-code-tag: #7e8;
 }
-.byCODEhighlight.dark[data-theme="github"] {
-  --by-code-comment: #999;
-  --by-code-keyword: #f77;
-  --by-code-string: #adf;
-  --by-code-number: #7bf;
-  --by-code-property: #fa5;
-  --by-code-tag: #7e8;
+
+/* ===== MONOKAI ===== */
+/* Light */
+.byCODEdocument[data-theme="monokai"]:not(.dark),
+:is(.byCODEhighlight, .byCODEblock)[data-theme="monokai"]:not(.dark) {
+  --by-view-muted: #887;
+  --by-view-bg: #ffe;
+  --by-view-text: #222;
+  --by-view-border: #ddc;
+  --by-view-secondary: #665;
+  --by-view-accent: #078;
+  --by-view-alt: #eed;
+  --by-view-string: #670;
+  --by-view-literal: #74b;
+  --by-view-error: #c26;
+  --by-code-comment: #776;
+  --by-code-keyword: #b15;
+  --by-code-string: #670;
+  --by-code-number: #74b;
+  --by-code-property: #961;
+  --by-code-tag: #b15;
+}
+/* Dark */
+.byCODEdocument.dark[data-theme="monokai"],
+:is(.byCODEhighlight, .byCODEblock).dark[data-theme="monokai"] {
+  --by-view-muted: #776;
+  --by-view-bg: #222;
+  --by-view-text: #ffe;
+  --by-view-border: #444;
+  --by-view-secondary: #aa8;
+  --by-view-accent: #6de;
+  --by-view-alt: #333;
+  --by-view-string: #ed7;
+  --by-view-literal: #a8f;
+  --by-view-error: #f27;
+  --by-code-comment: #776;
+  --by-code-keyword: #f27;
+  --by-code-string: #ed7;
+  --by-code-number: #a8f;
+  --by-code-property: #ad3;
+  --by-code-tag: #f27;
 }
 
 /* ===== SOLARIZED ===== */
