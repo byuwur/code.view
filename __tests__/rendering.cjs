@@ -24,10 +24,13 @@ test("CODE library", { timeout: 30000 }, async (t) => {
   // Load authored files directly; CDN availability is not part of this contract.
   await page.route("**/*", (route) => route.abort());
   // ===== BROWSER FIXTURE =====
-  await page.route("https://viewer.test/", (route) => route.fulfill({
-    contentType: "text/html",
-    body: /* HTML */ `<!doctype html><meta charset="UTF-8" /><div id="viewer"></div>`
-  }));
+  await page.route("https://viewer.test/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: /* HTML */ `<!doctype html><meta charset="UTF-8" />
+        <div id="viewer"></div>`
+    })
+  );
   await page.goto("https://viewer.test/");
   await page.addStyleTag({ path: path.join(__dirname, "../code.css") });
   await page.addScriptTag({ path: path.join(__dirname, "../code.js") });
@@ -131,7 +134,9 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     const source = "const value = '<b>text</b>';\r\n";
     let requests = 0;
     let respond;
-    const response = new Promise((resolve) => { respond = resolve; });
+    const response = new Promise((resolve) => {
+      respond = resolve;
+    });
     await page.route("https://viewer.test/example.js", async (route) => {
       requests++;
       await response;
@@ -167,10 +172,11 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     const result = await page.evaluate(async () => {
       const fetch = window.fetch;
       const signals = [];
-      window.fetch = (url, { signal }) => new Promise((resolve, reject) => {
-        signals.push(signal);
-        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
-      });
+      window.fetch = (url, { signal }) =>
+        new Promise((resolve, reject) => {
+          signals.push(signal);
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
       try {
         const first = byCODEviewer(root, { url: "./first.js" });
         first.destroy();
