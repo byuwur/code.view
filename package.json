@@ -1,6 +1,6 @@
 {
   "name": "@byuwur/code.view",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Show source code with syntax highlighting, line numbers and wrapping.",
   "keywords": [
     "code-viewer",
