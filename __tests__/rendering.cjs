@@ -210,6 +210,20 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     assert.deepEqual(result, { ready: true, preserved: true, empty: true });
   });
 
+  await t.test("keeps language and wrapping through unrelated option changes", async () => {
+    await page.evaluate(async () => {
+      const viewer = byCODEviewer(root, "let value;", { languageSelect: true, wrapControl: true });
+      await viewer.ready;
+      const select = root.querySelector("select");
+      select.value = "javascript";
+      select.dispatchEvent(new Event("change"));
+      root.querySelector('.byVIEWactions input[type="checkbox"]').click();
+      await viewer.setOptions({ lineNumbers: false });
+    });
+    assert.equal(await page.locator("select").inputValue(), "javascript");
+    assert.equal(await page.locator(".byCODEwrap").count(), 0);
+  });
+
   await t.test("decodes split UTF-8 and cancels oversized sources before the stream ends", async () => {
     const result = await page.evaluate(async () => {
       const fetch = window.fetch;

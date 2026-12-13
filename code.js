@@ -1268,6 +1268,7 @@
     panel.append(status, scroll);
     state.content.append(actions, panel);
     const syncWrap = () => {
+      options.wordWrap = wrap.checked;
       lines.classList.toggle("byCODEwrap", wrap.checked);
     };
     syncWrap();
@@ -1335,6 +1336,7 @@
     };
     selector.addEventListener("change", () => {
       language = selector.value;
+      options.language = language;
       render();
     });
     state.ready = render();
