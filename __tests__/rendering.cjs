@@ -123,7 +123,7 @@ test("CODE library", { timeout: 30000 }, async (t) => {
   });
 
   await t.test("source markup stays inert", async () => {
-    const source = /* HTML */ `<img src="x" onerror="window.injected=1" />`;
+    const source = '<img src="x" onerror="window.injected=1" />';
     await page.evaluate((source) => byCODEviewer(root, source, { language: "html" }).ready, source);
     assert.equal(await page.locator("#viewer img").count(), 0);
     assert.equal(await page.locator(".byCODEtext").textContent(), source);
