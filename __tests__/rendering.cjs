@@ -210,5 +210,44 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     assert.deepEqual(result, { ready: true, preserved: true, empty: true });
   });
 
+  await t.test("decodes split UTF-8 and cancels oversized sources before the stream ends", async () => {
+    const result = await page.evaluate(async () => {
+      const fetch = window.fetch;
+      let cancelled = false;
+      try {
+        window.fetch = async () =>
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue(new Uint8Array([0xc3]));
+                controller.enqueue(new Uint8Array([0xa9]));
+                controller.close();
+              }
+            })
+          );
+        await byCODEviewer(root, "./sample").ready;
+        const text = root.querySelector(".byCODEtext").textContent;
+        window.fetch = async () =>
+          new Response(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue(new Uint8Array(6 * 1024 * 1024));
+                controller.enqueue(new Uint8Array(1));
+              },
+              cancel() {
+                cancelled = true;
+              }
+            })
+          );
+        const ready = await byCODEviewer(root, "./large").ready;
+        return { text, ready, cancelled, disabled: root.querySelector(".byVIEWcopy").disabled };
+      } finally {
+        window.fetch = fetch;
+      }
+    });
+    assert.deepEqual(result, { text: "é", ready: false, cancelled: true, disabled: true });
+    assert.match(await page.getByRole("alert").textContent(), /6 MiB/);
+  });
+
   assert.deepEqual(errors, [], "No uncaught browser errors");
 });

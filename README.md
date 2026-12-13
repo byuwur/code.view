@@ -339,7 +339,7 @@ const viewer = byCODEviewer(document.getElementById("viewer"), "./examples/hello
 await viewer.ready;
 ```
 
-The viewer fetches the file once and reuses its text when options change. HTTP and network errors appear in the viewer and resolve `ready` to `false`. Replacing or destroying the viewer cancels a pending fetch. Cross-origin files require CORS, and the page's `connect-src` policy must allow the source origin.
+The viewer fetches the file once and reuses its text when options change. HTTP and network errors appear in the viewer and resolve `ready` to `false`. Replacing or destroying the viewer cancels a pending fetch. Cross-origin files require CORS, and the page's `connect-src` policy must allow the source origin. Remote files are limited to 6 MiB each.
 
 `byCODEviewer.highlight(source, language = "plain", options = {})` synchronously returns a `DocumentFragment` with one `.byCODEhighlight` wrapper. Its textContent exactly preserves the source, including whitespace and CRLF. It creates no controls, changes no caller DOM, and never evaluates input.
 
