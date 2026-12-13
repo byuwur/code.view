@@ -27,8 +27,11 @@ test("CODE library", { timeout: 30000 }, async (t) => {
   await page.route("https://viewer.test/", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: /* HTML */ `<!doctype html><meta charset="UTF-8" />
-        <div id="viewer"></div>`
+      body: /* HTML */ `
+        <!doctype html>
+        <meta charset="UTF-8" />
+        <div id="viewer"></div>
+      `
     })
   );
   await page.goto("https://viewer.test/");
