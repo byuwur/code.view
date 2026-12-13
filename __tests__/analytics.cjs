@@ -57,6 +57,7 @@ test("the public website gates the tag, sanitizes events and withdraws pending w
       `
       });
     }
+    if (url.hostname === "www.npmjs.com") return route.fulfill({ contentType: "text/html", body: "<title>npm</title>" });
     if (route.request().isNavigationRequest()) return route.fulfill({ contentType: "text/html", body: website });
     return route.abort();
   });
@@ -79,7 +80,7 @@ test("the public website gates the tag, sanitizes events and withdraws pending w
   assert.equal(increments.length, count + 1);
   assert.deepEqual(increments.at(-1), {
     action: "resource_copied",
-    surface: "landing",
+    surface: "playground",
     resource: "code_view",
     origin: "https://code.byuwur.co",
     cookie: undefined,
@@ -142,11 +143,55 @@ test("the public website gates the tag, sanitizes events and withdraws pending w
   assert.equal(measured[1][1].field_id, "word_wrap");
   assert.ok(!Object.hasOwn(measured[2][1], "field_id"));
   assert.ok(!JSON.stringify(measured).includes("private-sentinel"));
+  const beforeStarter = increments.length;
+  await page.evaluate(() => {
+    const finish = bySiteAnalytics.begin("resource_copied", undefined, true);
+    finish();
+    finish();
+    bySiteAnalytics.begin("resource_exported", undefined, true)();
+  });
+  const npm = page.locator('a[href="https://www.npmjs.com/package/@byuwur/code.view"]');
+  await npm.evaluate((link) => link.addEventListener("click", (event) => event.preventDefault(), { once: true }));
+  await npm.click();
+  assert.equal((await events()).filter(([name]) => name === "resource_clicked").length, 0);
+  const [tab] = await Promise.all([page.waitForEvent("popup"), npm.click()]);
+  await tab.waitForLoadState("load");
+  await tab.close();
+  await page.waitForLoadState("networkidle");
+  const actions = (await events()).slice(measured.length);
+  assert.deepEqual(
+    actions.map(([name, hit]) => [name, hit.action, hit.surface, hit.resource]),
+    [
+      ["tool_used", "resource_copied", "documentation", "project_code_view"],
+      ["tool_used", "resource_exported", "documentation", "project_code_view"],
+      ["resource_clicked", "open_project", "landing", "code_view"]
+    ]
+  );
+  assert.deepEqual(
+    increments
+      .slice(beforeStarter)
+      .map((hit) => [hit.action, hit.surface, hit.resource])
+      .sort(),
+    actions.map(([, hit]) => [hit.action, hit.surface, hit.resource]).sort()
+  );
   await page.evaluate(() => window.chooseAnalytics("no"));
   // ===== WITHDRAWAL AND EXCLUDED ROUTES =====
   const beforeWithdrawal = increments.length;
-  await page.evaluate(() => window.pendingCopy());
-  await page.waitForLoadState("networkidle");
+  const sent = await page.evaluate(() => {
+    const fetch = window.fetch;
+    const calls = [];
+    window.fetch = (...args) => {
+      calls.push(args[0]);
+      return fetch(...args);
+    };
+    try {
+      window.pendingCopy();
+      return calls;
+    } finally {
+      window.fetch = fetch;
+    }
+  });
+  assert.deepEqual(sent, []);
   assert.equal(increments.length, beforeWithdrawal);
   assert.equal((await events()).length, 0);
   assert.equal(await page.evaluate(() => window["ga-disable-G-YBLWBPK758"]), true);
