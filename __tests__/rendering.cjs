@@ -150,6 +150,7 @@ test("CODE library", { timeout: 30000 }, async (t) => {
       window.firstReady = fileViewer.ready;
       fileViewer.setOptions({ language: "javascript" });
     }, "./example.js");
+    assert.equal(await page.locator(".byVIEWcopy").isDisabled(), true);
     respond();
     assert.deepEqual(await page.evaluate(async () => [await firstReady, await fileViewer.ready]), [false, true]);
     assert.deepEqual(await page.locator(".byCODEtext").allTextContents(), ["const value = '<b>text</b>';", ""]);
@@ -165,6 +166,7 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     await page.route("https://viewer.test/missing.js", (route) => route.fulfill({ status: 404, body: "Not found" }));
     assert.equal(await page.evaluate(() => byCODEviewer(root, { url: "./missing.js" }).ready), false);
     assert.match(await page.getByRole("alert").textContent(), /HTTP 404/);
+    assert.equal(await page.locator(".byVIEWcopy").isDisabled(), true);
     assert.equal(await page.locator("#viewer").getAttribute("aria-busy"), "false");
     await page.route("https://viewer.test/empty.js", (route) => route.fulfill({ body: "" }));
     assert.equal(await page.evaluate(() => byCODEviewer(root, { url: "./empty.js" }).ready), true);
