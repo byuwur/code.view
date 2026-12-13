@@ -1,7 +1,19 @@
 {
   "name": "@byuwur/code.view",
   "version": "2.7.0",
-  "description": "Easily integrable code viewer component for multiple languages.",
+  "description": "Show source code with syntax highlighting, line numbers and wrapping.",
+  "keywords": [
+    "code-viewer",
+    "syntax-highlighting",
+    "source-code",
+    "line-numbers",
+    "javascript",
+    "web-components",
+    "withastro",
+    "ui"
+  ],
+  "homepage": "https://code.byuwur.co/",
+  "bugs": "https://github.com/byuwur/code.view/issues",
   "license": "MIT",
   "author": "Andres Trujillo [Mateus] byUwUr",
   "repository": "git+https://github.com/byuwur/code.view.git",

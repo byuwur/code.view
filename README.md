@@ -7,7 +7,9 @@
   Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
 -->
 
-Display source with syntax highlighting, language selection, line numbers, wrapping, and copy controls.
+Show source code with syntax highlighting, line numbers and wrapping.
+
+[Live playground](https://code.byuwur.co/) · [HTML quick start](#quick-start) · [npm and frameworks](#npm-and-frameworks)
 
 ![CODE.view preview](prev.jpg)
 
