@@ -45,12 +45,12 @@ test("the public website gates the tag, sanitizes events and withdraws pending w
       // Simulate a loaded tag without contacting Google or using the property.
       return route.fulfill({ contentType: "application/javascript", body: "window.testTagLoaded = true;" });
     }
-    if (url.href === "https://cdn.jsdelivr.net/gh/byuwur/spa.js@v22/_privacy.min.js") {
+    if (url.href === "https://cdn.jsdelivr.net/gh/byuwur/spa.js@v23/_privacy.min.js") {
       // Exercise the site's consent callback without a framework checkout or network access.
       return route.fulfill({
         contentType: "application/javascript",
         body: `
-        window.byCommon = { initPrivacyControls({ onChoice }) {
+        window.byPrivacy = { initialized: true, init({ onChoice }) {
           window.chooseAnalytics = onChoice;
           return { update() {}, open() {} };
         } };
