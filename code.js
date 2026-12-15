@@ -703,7 +703,7 @@
         profile.lineComments.some((opening) => source.startsWith(opening, i)) ||
         (profile.lineStartComments &&
           !source.slice(source.lastIndexOf("\n", i - 1) + 1, i).trim() &&
-          profile.lineStartComments.some((opening) => source.slice(i, i + opening.length).toLowerCase() === opening && (opening === "::" || /\s|$/.test(source[i + opening.length] || ""))))
+          profile.lineStartComments.some((opening) => source.slice(i, i + opening.length).toLowerCase() === opening && (opening === "::" || !source[i + opening.length]?.trim())))
       ) {
         type = "comment";
         i = lineEnd(source, i, end);
