@@ -1214,7 +1214,7 @@ import "@byuwur/code.view/style.css";
       "use strict";
 
       document.addEventListener("DOMContentLoaded", () => {
-        const endScript = "</" + "script>";
+        const END_SCRIPT = "</" + "script>";
         const controlTooltips = [];
         if (window.bootstrap?.Tooltip && typeof window.Popper?.createPopper === "function") {
           document.querySelectorAll('#viewer-options label[data-bs-toggle="tooltip"]').forEach((label) => {
@@ -1240,9 +1240,9 @@ import "@byuwur/code.view/style.css";
         const error = document.getElementById("source-error");
         const status = document.getElementById("render-status");
         // prettier-ignore
-        const samples = {
+        const SAMPLES = {
           default: {"name": "Default showcase", "source": "// Source stays source.\nconst viewer = document.getElementById(\"viewer\");\nconst message = `Hello, ${name}!`;\nif (viewer) {\n  console.log(message);\n}\n"},
-          html: {"name": "HTML + CSS + JavaScript", "group": "Web", "source": `<style>\n  .greeting { color: #3a87ad; padding: 1rem; }\n</style>\n<section class="greeting">Hello, BONYUR &amp; friends!</section>\n<script>\n  const message = \`Build small, useful things.\`;\n  console.log(message);\n${endScript}\n`},
+          html: {"name": "HTML + CSS + JavaScript", "group": "Web", "source": `<style>\n  .greeting { color: #3a87ad; padding: 1rem; }\n</style>\n<section class="greeting">Hello, BONYUR &amp; friends!</section>\n<script>\n  const message = \`Build small, useful things.\`;\n  console.log(message);\n${END_SCRIPT}\n`},
           xml: {"name": "XML", "group": "Data", "source": "\u003c?xml version=\"1.0\"?>\n\u003c!-- Documents stay documents. -->\n\u003ccatalog xmlns:app=\"urn:example\">\n  \u003capp:item id=\"1\" active=\"true\">\n    \u003cname>BONYUR &amp; friends\u003c/name>\n    \u003cnote>\u003c![CDATA[\u003craw text>]]>\u003c/note>\n  \u003c/app:item>\n\u003c/catalog>\n"},
           javascript: {"name": "JavaScript", "group": "Web", "source": "// Small tools, useful results.\nconst greet = (name = \"BONYUR\") => `Hello, ${name}!`;\nconst pattern = /hello\\s+world/gi;\nasync function main() {\n  const result = await Promise.resolve(greet());\n  console.log(result, pattern.test(\"Hello world\"));\n}\nmain();\n"},
           typescript: {"name": "TypeScript", "group": "Web", "source": "interface Person { readonly name: string; active?: boolean; }\ntype Greeting = `Hello, ${string}!`;\nconst greet = (person: Person): Greeting => `Hello, ${person.name}!`;\nconst person = { name: \"BONYUR\", active: true } satisfies Person;\nconsole.log(greet(person));\n"},
@@ -1324,9 +1324,9 @@ import "@byuwur/code.view/style.css";
           gml: {"name": "GameMaker Language", "group": "Application languages", "source": "function greet(_name) {\n  return \"Hello, \" + _name + \"!\";\n}\n\n// A small counted loop.\nvar name = \"BONYUR\";\nfor (var i = 0; i \u003c 3; ++i) {\n  show_debug_message(greet(name));\n}\n"},
           plain: {"name": "Plain text", "group": "Documents", "source": "A little less noise. A lot more source.\n\nSource stays source: \u003ctags>, \"quotes\", and symbols are text.\nNo automatic language detection. No code execution.\n\nSimple is complicated enough.\n"},
         };
-        source.value = samples.default.source;
+        source.value = SAMPLES.default.source;
         const initialSource = source.value;
-        const defaults = {
+        const DEFAULTS = {
           toolbar: true,
           credits: true,
           fontSizeControls: true,
@@ -1447,10 +1447,10 @@ import "@byuwur/code.view/style.css";
             return;
           }
           const language = form.elements.language;
-          const selectedLanguage = language.value || defaults.language;
+          const selectedLanguage = language.value || DEFAULTS.language;
           language.replaceChildren(
             ...frame.contentWindow.byCODEviewer.languages.map((value) => {
-              const option = new Option(samples[value]?.name || value, value, value === defaults.language);
+              const option = new Option(SAMPLES[value]?.name || value, value, value === DEFAULTS.language);
               return option;
             })
           );
@@ -1484,7 +1484,7 @@ import "@byuwur/code.view/style.css";
         border: 0;
       }
     </style>
-    ${`<script src="code.js">${endScript}`}
+    ${`<script src="code.js">${END_SCRIPT}`}
   </head>
   <body>
     <div id="viewer" data-theme="light"></div>
@@ -1614,7 +1614,7 @@ import "@byuwur/code.view/style.css";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CODE.view</title>
     <link rel="stylesheet" href="${base}code${min}.css" />
-    ${`<script src="${base}code${min}.js" defer>${endScript}`}
+    ${`<script src="${base}code${min}.js" defer>${END_SCRIPT}`}
   </head>
   <body>
     <div id="viewer" data-theme="light"></div>
@@ -1623,10 +1623,10 @@ import "@byuwur/code.view/style.css";
         byCODEviewer(
           document.getElementById("viewer"),
           ${jsString(initialSource)},
-          ${JSON.stringify(defaults, null, 2).replaceAll("\n", "\n          ")}
+          ${JSON.stringify(DEFAULTS, null, 2).replaceAll("\n", "\n          ")}
         );
       });
-    ${endScript}`}
+    ${END_SCRIPT}`}
   </body>
 </html>`);
           document.getElementById("install-note").textContent = cdn ? "CDN updates may take time to reach caches." : "Place the HTML beside code.js and code.css.";
@@ -1721,7 +1721,7 @@ import "@byuwur/code.view/style.css";
 
         const samplePicker = document.getElementById("sample-preset");
         const sampleGroups = new Map();
-        for (const [key, sample] of Object.entries(samples)) {
+        for (const [key, sample] of Object.entries(SAMPLES)) {
           const name = sample.group || "Default";
           if (!sampleGroups.has(name)) {
             const group = document.createElement("optgroup");
@@ -1733,11 +1733,11 @@ import "@byuwur/code.view/style.css";
         }
         samplePicker.value = "default";
         samplePicker.addEventListener("change", () => {
-          const sample = samples[samplePicker.value];
+          const sample = SAMPLES[samplePicker.value];
           if (!sample) return;
           ++sourceVersion;
           source.value = sample.source;
-          form.elements.language.value = samplePicker.value === "default" ? defaults.language : samplePicker.value;
+          form.elements.language.value = samplePicker.value === "default" ? DEFAULTS.language : samplePicker.value;
           syncOptions(readOptions());
           render(window.bySiteAnalytics?.begin("resource_selected"));
           document.querySelectorAll("[data-example]").forEach((button) => button.setAttribute("aria-pressed", String((button.dataset.example === "web" ? "html" : button.dataset.example) === samplePicker.value)));
@@ -1842,13 +1842,13 @@ import "@byuwur/code.view/style.css";
           const editor = document.getElementById("custom-theme-css");
           const themeStatus = document.getElementById("theme-status");
           const selector = `.by${name.toUpperCase()}document`;
-          const bg = "--by-view-document-bg";
+          const BACKGROUND_PROPERTY = "--by-view-document-bg";
           const ink = name === "md" ? "--by-md-text" : name === "json" ? "--by-json-text" : "--by-view-text";
-          const properties = ["font-family", "font-size", "line-height", "--by-view-controls-font", bg, "--by-view-container-bg", ink];
+          const PROPERTIES = ["font-family", "font-size", "line-height", "--by-view-controls-font", BACKGROUND_PROPERTY, "--by-view-container-bg", ink];
           const declarations = () => {
             const rules = fields.map((field, index) => {
               const value = field.id === "preview-controls-font" ? field.querySelector("input:checked").value : field.value;
-              return [properties[index], field.checkValidity() ? value : ""];
+              return [PROPERTIES[index], field.checkValidity() ? value : ""];
             });
             if (!["md", "json"].includes(name)) rules.push(["--by-view-content-font", rules[0][1]], ["--by-view-line-height", rules[2][1]]);
             return rules.filter(([property, value]) => property !== "font-size" && value);
@@ -1869,7 +1869,7 @@ import "@byuwur/code.view/style.css";
                 document.body.appendChild(probe);
                 const style = document.defaultView.getComputedStyle(probe);
                 const rules = [...style]
-                  .filter((property) => property.startsWith("--by-") && property !== "--by-view-toggle-position" && !property.endsWith("-themes-loaded") && !/font|line-height/.test(property))
+                  .filter((property) => property.startsWith("--by-") && property !== "--by-view-toggle-position" && !property.endsWith("-themes-loaded") && !property.includes("font") && !property.includes("line-height"))
                   .sort()
                   .map((property) => `  ${property}: ${style.getPropertyValue(property).trim()};`)
                   .join("\n");
