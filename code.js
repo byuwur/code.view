@@ -15,15 +15,15 @@
   // ===== METADATA =====
   byCODEviewer.VERSION = "2.8"; // 2026-12-11
   // Mirrored helpers are checked by code.view/.github/scripts/check-family.mjs.
-  const componentName = "CODE.view";
-  const themeFile = "code";
-  const documentClass = "byCODEdocument";
-  const contentSelector = ":scope > .byVIEWcontent";
+  const COMPONENT_NAME = "CODE.view";
+  const THEME_FILE = "code";
+  const DOCUMENT_CLASS = "byCODEdocument";
+  const CONTENT_SELECTOR = ":scope > .byVIEWcontent";
 
   // ===== CONSTANTS =====
   // Language data stays separate from the shared scanner; lookup sets are built once.
   // prettier-ignore
-  const profiles = {
+  const PROFILES = {
     javascript: {keywords: ["async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "of", "return", "set", "static", "super", "switch", "this", "throw", "try", "typeof", "var", "void", "while", "with", "yield"], slashComments: true, templates: true, regex: true},
     typescript: {keywords: ["async", "await", "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export", "extends", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "of", "return", "set", "static", "super", "switch", "this", "throw", "try", "typeof", "var", "void", "while", "with", "yield", "abstract", "any", "as", "asserts", "bigint", "boolean", "constructor", "declare", "enum", "implements", "infer", "interface", "is", "keyof", "module", "namespace", "never", "number", "object", "private", "protected", "public", "readonly", "require", "satisfies", "string", "symbol", "type", "undefined", "unique", "unknown"], slashComments: true, templates: true, regex: true},
     css: {keywords: ["important", "inherit", "initial", "unset", "revert"], blockComments: true, css: true},
@@ -102,13 +102,13 @@
     gdscript: {keywords: ["and", "as", "assert", "await", "break", "breakpoint", "class", "class_name", "const", "continue", "elif", "else", "enum", "extends", "for", "func", "if", "in", "is", "match", "not", "or", "pass", "preload", "return", "self", "signal", "static", "super", "var", "void", "while"], hashComments: true, tripleQuotes: true, annotations: true, literals: ["true", "false", "null", "PI", "TAU", "INF", "NAN"]},
     gml: {keywords: ["and", "as", "begin", "break", "case", "catch", "constructor", "continue", "default", "delete", "div", "do", "else", "end", "enum", "exit", "finally", "for", "function", "globalvar", "if", "in", "mod", "new", "not", "or", "repeat", "return", "static", "struct", "switch", "throw", "try", "until", "var", "while", "with", "xor"], slashComments: true},
   };
-  for (const profile of Object.values(profiles)) {
+  for (const profile of Object.values(PROFILES)) {
     profile.keywords = new Set(profile.keywords);
     profile.blocks ||= profile.slashComments || profile.blockComments ? [["/*", "*/"]] : [];
     profile.lineComments ||= [];
   }
   // prettier-ignore
-  const aliases = {
+  const ALIASES = {
     "js": "javascript",
     "mjs": "javascript",
     "cjs": "javascript",
@@ -210,7 +210,7 @@
     "gd": "gdscript",
     "gamemaker": "gml"
   };
-  byCODEviewer.languages = Object.freeze(["html", "xml", ...Object.keys(profiles), "plain"]);
+  byCODEviewer.languages = Object.freeze(["html", "xml", ...Object.keys(PROFILES), "plain"]);
 
   // ===== STATE =====
   const instances = new WeakMap();
@@ -225,7 +225,7 @@
   const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   // ===== APPEARANCE =====
-  const extraPalettes = new Set([
+  const EXTRA_PALETTES = new Set([
     "dracula",
     "darcula",
     "nord",
@@ -273,11 +273,11 @@
   ]);
   const warnedPalettes = new Set();
   const warnMissingThemes = (element, palette = element.dataset.theme) => {
-    if (!extraPalettes.has(palette) || warnedPalettes.has(palette)) return;
+    if (!EXTRA_PALETTES.has(palette) || warnedPalettes.has(palette)) return;
     const document = element.ownerDocument;
-    if (document.defaultView.getComputedStyle(document.documentElement).getPropertyValue(`--by-${themeFile}-themes-loaded`).trim() === "1") return;
+    if (document.defaultView.getComputedStyle(document.documentElement).getPropertyValue(`--by-${THEME_FILE}-themes-loaded`).trim() === "1") return;
     warnedPalettes.add(palette);
-    console.warn(`${componentName}: Palette "${palette}" requires ${themeFile}.themes.css. Import it after ${themeFile}.css. https://${themeFile}.byuwur.co/`);
+    console.warn(`${COMPONENT_NAME}: Palette "${palette}" requires ${THEME_FILE}.themes.css. Import it after ${THEME_FILE}.css. https://${THEME_FILE}.byuwur.co/`);
   };
 
   const getLocalTheme = (target) => {
@@ -309,7 +309,7 @@
 
   const applyContentAppearance = (element, options, content) => {
     const size = applyAppearance(element, options);
-    const previous = element.querySelector(contentSelector);
+    const previous = element.querySelector(CONTENT_SELECTOR);
     content.style.fontSize = size || previous?.style.fontSize || "";
     content.dataset.byViewDefaultFontSize = size || previous?.dataset.byViewDefaultFontSize || "";
   };
@@ -345,17 +345,17 @@
    */
   const createThemeToggle = (element) => {
     // Capture the legacy stylesheet directory, light/dark mode and query or fragment separately so toggling replaces only the mode.
-    const themePattern = new RegExp(`^([^?#]*/)?${themeFile}\\.(light|dark)\\.css([?#].*)?$`, "i");
-    const stylesheet = [document.getElementById("byVIEWtheme"), ...document.querySelectorAll('link[rel~="stylesheet"]')].find((link) => link && themePattern.test(link.getAttribute("href") || ""));
-    const legacyTheme = () => (stylesheet?.isConnected ? (stylesheet.getAttribute("href") || "").match(themePattern) : null);
+    const THEME_PATTERN = new RegExp(`^([^?#]*/)?${THEME_FILE}\\.(light|dark)\\.css([?#].*)?$`, "i");
+    const stylesheet = [document.getElementById("byVIEWtheme"), ...document.querySelectorAll('link[rel~="stylesheet"]')].find((link) => link && THEME_PATTERN.test(link.getAttribute("href") || ""));
+    const legacyTheme = () => (stylesheet?.isConnected ? (stylesheet.getAttribute("href") || "").match(THEME_PATTERN) : null);
     const getTheme = () => getLocalTheme(element) || legacyTheme()?.[2].toLowerCase() || "light";
     const button = createThemeButton();
     const sync = () => {
       const next = getTheme() === "dark" ? "light" : "dark";
-      const toggles = !getLocalTheme(element) && legacyTheme() ? [button, ...document.querySelectorAll(`.${documentClass} > .byVIEWtoolbar > .byVIEWcontrols > .byVIEWthemeToggle`)] : [button];
+      const toggles = !getLocalTheme(element) && legacyTheme() ? [button, ...document.querySelectorAll(`.${DOCUMENT_CLASS} > .byVIEWtoolbar > .byVIEWcontrols > .byVIEWthemeToggle`)] : [button];
       for (const toggle of toggles) {
         // A legacy link must not change the controls of independently themed viewers.
-        if (toggle !== button && getLocalTheme(toggle.closest(`.${documentClass}`))) continue;
+        if (toggle !== button && getLocalTheme(toggle.closest(`.${DOCUMENT_CLASS}`))) continue;
         toggle.title = `Switch to ${next} theme`;
         toggle.setAttribute("aria-label", toggle.title);
       }
@@ -366,7 +366,7 @@
         const href = stylesheet.getAttribute("href");
         stylesheet.setAttribute(
           "href",
-          href.replace(themePattern, (_, path = "", theme, suffix = "") => `${path}${themeFile}.${next}.css${suffix}`)
+          href.replace(THEME_PATTERN, (_, path = "", theme, suffix = "") => `${path}${THEME_FILE}.${next}.css${suffix}`)
         );
       } else {
         // Preserve attribute-only themes and keep existing mode classes in sync.
@@ -492,7 +492,7 @@
     controls.setAttribute("aria-label", "Viewer controls");
     const info = node("small", "byVIEWinfo");
     for (const [text, href] of [
-      [componentName, `https://github.com/byuwur/${themeFile}.view`],
+      [COMPONENT_NAME, `https://github.com/byuwur/${THEME_FILE}.view`],
       ["@byUwUr", "https://byuwur.co"]
     ]) {
       const link = node("a", "", text);
@@ -558,12 +558,12 @@
     const name = String(value ?? "plain")
       .trim()
       .toLowerCase();
-    return Object.hasOwn(aliases, name) ? aliases[name] : byCODEviewer.languages.includes(name) ? name : "plain";
+    return Object.hasOwn(ALIASES, name) ? ALIASES[name] : byCODEviewer.languages.includes(name) ? name : "plain";
   };
   const token = (type, text) => ({ type, text });
   // Quotes own comment markers and escaped delimiters until the matching language-specific close.
   const quotedEnd = (source, start, end, language) => {
-    const profile = profiles[language] || {},
+    const profile = PROFILES[language] || {},
       quote = source[start];
     const triple = profile.tripleQuotes && source.startsWith(quote.repeat(3), start);
     const delimiter = triple ? quote.repeat(3) : quote;
@@ -598,7 +598,7 @@
   // Tokenization consumes original slices once; strings/comments own their contents before keyword matching.
   // Yield original source slices while carrying lexical context across lines and nested templates.
   function* scriptTokens(source, language, start = 0, end = source.length, stop = "", depth = 0) {
-    const profile = profiles[language];
+    const profile = PROFILES[language];
     const { singleQuotes = true } = profile;
     let i = start,
       braces = 0,
@@ -983,10 +983,10 @@
       else if (/^\s*>/.test(line)) type = "comment";
       else {
         // Find inline code, links, images and emphasis on this Markdown line. Gaps between matches become plain text.
-        const parts = /`+[^`\n]*`+|!?\[[^\]\n]*\]\([^\n)]*\)|\*{1,3}[^*\n]+\*{1,3}|~~[^~\n]+~~/g;
+        const PARTS = /`+[^`\n]*`+|!?\[[^\]\n]*\]\([^\n)]*\)|\*{1,3}[^*\n]+\*{1,3}|~~[^~\n]+~~/g;
         let position = i,
           match;
-        while ((match = parts.exec(line))) {
+        while ((match = PARTS.exec(line))) {
           const from = begin + match.index;
           if (from > position) yield token("plain", source.slice(position, from));
           yield token(match[0][0] === "`" ? "string" : "property", match[0]);
@@ -1072,9 +1072,9 @@
     const regions = [],
       host = [];
     let i = 0;
-    const opening = /<\?(?:php(?=\s|$)|=)/gi;
+    const OPENING = /<\?(?:php(?=\s|$)|=)/gi;
     let match;
-    while ((match = opening.exec(source))) {
+    while ((match = OPENING.exec(source))) {
       host.push(source.slice(i, match.index));
       const tokens = [token("tag", match[0])];
       const iterator = scriptTokens(source, "php", match.index + match[0].length, source.length, "php");
@@ -1087,7 +1087,7 @@
       // Mask PHP with spaces while preserving line breaks and offsets for the surrounding markup tokenizer.
       host.push(source.slice(match.index, step.value).replace(/[^\r\n]/g, " "));
       i = step.value;
-      opening.lastIndex = i;
+      OPENING.lastIndex = i;
     }
     if (!regions.length) {
       yield* scriptTokens(source, "php");
@@ -1145,7 +1145,7 @@
       if (instances.get(element) === state) {
         instances.delete(element);
         element.replaceChildren();
-        element.classList.remove(documentClass, "byVIEWplain", "byVIEWcompact", "byVIEWbottom", "byVIEWmotion", "byVIEWappear", "byVIEWready");
+        element.classList.remove(DOCUMENT_CLASS, "byVIEWplain", "byVIEWcompact", "byVIEWbottom", "byVIEWmotion", "byVIEWappear", "byVIEWready");
         element.removeAttribute("aria-busy");
       }
     };
@@ -1165,7 +1165,7 @@
       return state;
     }
     element.replaceChildren();
-    element.classList.add(documentClass);
+    element.classList.add(DOCUMENT_CLASS);
     element.classList.toggle("byVIEWplain", !displayContainer);
     const appear = syncMotion(element, options);
     if (painted && !appear) element.classList.add("byVIEWready");

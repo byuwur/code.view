@@ -13,12 +13,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const workspace = new URL("../../../", import.meta.url);
-const viewers = ["code", "csv", "diff", "json", "log", "md", "xml", "yaml"];
-const family = [...viewers, "md.edit"];
+const VIEWERS = ["code", "csv", "diff", "json", "log", "md", "xml", "yaml"];
+const FAMILY = [...VIEWERS, "md.edit"];
 const sources = new Map();
 const playgrounds = new Map();
 
-for (const name of family) {
+for (const name of FAMILY) {
   const repo = name === "md.edit" ? name : name + ".view";
   const read = (filename) => readFileSync(new URL(repo + "/" + filename, workspace), "utf8").replaceAll("\r\n", "\n");
   sources.set(name, read(name + ".js"));
@@ -41,8 +41,8 @@ function checkHelpers(projects, names) {
   }
 }
 
-checkHelpers(family, ["readSource", "node", "warnMissingThemes", "getLocalTheme", "setLocalTheme", "applyAppearance", "syncMotion", "createThemeButton"]);
-checkHelpers(viewers, ["applyContentAppearance", "createThemeToggle", "createFontSizeControls"]);
+checkHelpers(FAMILY, ["readSource", "node", "warnMissingThemes", "getLocalTheme", "setLocalTheme", "applyAppearance", "syncMotion", "createThemeButton"]);
+checkHelpers(VIEWERS, ["applyContentAppearance", "createThemeToggle", "createFontSizeControls"]);
 checkHelpers(["code", "csv", "json", "log", "xml", "yaml"], ["createCopyButton", "mountControls"]);
 checkHelpers(["diff", "md"], ["syncCopyShift", "listenForCopyShift"]);
 checkHelpers(["code", "csv", "diff", "log", "xml", "yaml"], ["pause"]);
@@ -52,10 +52,10 @@ checkHelpers(["csv", "diff", "log"], ["positive"]);
 checkHelpers(["log", "xml", "yaml"], ["copyButton"]);
 
 // The iframe target, CSS export selector and format defaults belong to the caller.
-const appearance = /^      \(function appearance\([\s\S]*?^      }\)/m;
+const APPEARANCE = /^      \(function appearance\([\s\S]*?^      }\)/m;
 for (const [name, html] of playgrounds) {
-  const match = html.match(appearance);
+  const match = html.match(APPEARANCE);
   assert.ok(match, `${name}: missing playground appearance function`);
-  assert.equal(match[0], playgrounds.get("code").match(appearance)[0], `${name}: playground appearance differs from code`);
+  assert.equal(match[0], playgrounds.get("code").match(APPEARANCE)[0], `${name}: playground appearance differs from code`);
 }
 console.log("Shared runtime and playground functions match across the nine projects.");
