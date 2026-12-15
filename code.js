@@ -590,6 +590,7 @@
     }
     return end;
   };
+  const withoutCR = (line) => line.endsWith("\r") ? line.slice(0, -1) : line;
   const lineEnd = (source, start, end) => {
     const i = source.indexOf("\n", start);
     return i < 0 ? end : Math.min(i, end);
@@ -625,7 +626,7 @@
             const from = i;
             while (i < end) {
               const to = lineEnd(source, i, end);
-              const line = source.slice(i, to).replace(/\r$/, "");
+              const line = withoutCR(source.slice(i, to));
               i = to < end ? to + 1 : to;
               if ((here.indent ? line.trimStart() : here.tabs ? line.replace(/^\t+/, "") : line) === here.label) break;
             }
@@ -846,7 +847,7 @@
           type = "operator";
           canRegex = true;
         }
-      } else if (((["php", "bash"].includes(language) || profile.dollarVariables) && char === "$") || (language === "yaml" && /[&*!]/.test(char)) || (profile.atVariables && char === "@") || (profile.percentVariables && char === "%")) {
+      } else if (((["php", "bash"].includes(language) || profile.dollarVariables) && char === "$") || (language === "yaml" && "&*!".includes(char)) || (profile.atVariables && char === "@") || (profile.percentVariables && char === "%")) {
         type = "variable";
         i++;
         if (source[i] === "{") {
@@ -895,11 +896,11 @@
         // Expression context distinguishes a regex opener from division without a full language parser.
         canRegex = ["return", "throw", "case", "delete", "typeof", "void", "new", "in", "of", "yield", "await", "else", "do"].includes(text);
       } else {
-        type = /[{}[\]();,.:]/.test(char) ? "punctuation" : "operator";
+        type = "{}[]();,.:".includes(char) ? "punctuation" : "operator";
         i++;
         if (char === "{") braces++;
         if (char === "}" && braces > 0) braces--;
-        canRegex = !/[)\]}.]/.test(char);
+        canRegex = !")]}.".includes(char);
       }
       // Always consume input, even when a language-specific branch cannot recognize the token.
       if (i <= begin) i = begin + 1;
@@ -951,7 +952,7 @@
         if (nesting <= 0) return i;
       } else {
         i++;
-        while (i < end && !/[<{]/.test(source[i])) i++;
+        while (i < end && source[i] !== "<" && source[i] !== "{") i++;
         yield token("plain", source.slice(begin, i));
       }
     }
@@ -967,7 +968,7 @@
       let type = "plain";
       if (language === "diff") {
         // Classify diff headers before ordinary additions and deletions because file headers also start with plus or minus.
-        type = /^(?:@@|diff |index |---|\+\+\+)/.test(line) ? "keyword" : line.startsWith("+") ? "string" : line.startsWith("-") ? "comment" : "plain";
+        type = ["@@", "diff ", "index ", "---", "+++"].some((prefix) => line.startsWith(prefix)) ? "keyword" : line.startsWith("+") ? "string" : line.startsWith("-") ? "comment" : "plain";
       } else if (/^\s*(`{3,}|~{3,})/.test(line)) {
         const fence = line.match(/^\s*(`{3,}|~{3,})/)[1];
         i = end < source.length ? end + 1 : end;
@@ -1309,7 +1310,7 @@
         for (const part of byCODEviewer.tokenize(source, language)) {
           const pieces = part.text.split("\n");
           for (let i = 0; i < pieces.length; i++) {
-            if (pieces[i]) appendToken(text, part, pieces[i].replace(/\r$/, ""));
+            if (pieces[i]) appendToken(text, part, withoutCR(pieces[i]));
             if (i < pieces.length - 1) newLine();
             if (++count % 500 === 0) {
               await pause();
