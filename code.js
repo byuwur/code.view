@@ -590,7 +590,7 @@
     }
     return end;
   };
-  const withoutCR = (line) => line.endsWith("\r") ? line.slice(0, -1) : line;
+  const withoutCR = (line) => (line.endsWith("\r") ? line.slice(0, -1) : line);
   const lineEnd = (source, start, end) => {
     const i = source.indexOf("\n", start);
     return i < 0 ? end : Math.min(i, end);
