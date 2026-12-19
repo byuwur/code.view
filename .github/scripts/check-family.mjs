@@ -2,7 +2,7 @@
  * File: .github/scripts/check-family.mjs
  * Desc: Checks shared conventions across the viewer and editor packages.
  * Deps: node:assert/strict, node:fs.
- * Copyright (c) 2026 Andrés Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 /**

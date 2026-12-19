@@ -3,7 +3,7 @@
  * File: code.js
  * Desc: Standalone CODE.view. No runtime dependencies.
  * Deps: jQuery.
- * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  *
  * https://github.com/byuwur/code.view
  * MIT License (see LICENSE).

@@ -15,7 +15,7 @@
   "homepage": "https://code.byuwur.co/",
   "bugs": "https://github.com/byuwur/code.view/issues",
   "license": "MIT",
-  "author": "Andres Trujillo [Mateus] byUwUr",
+  "author": "Andrés Trujillo [Mateus] @byUwUr",
   "repository": "git+https://github.com/byuwur/code.view.git",
   "main": "./pkg/index.mjs",
   "types": "./pkg/index.d.mts",
