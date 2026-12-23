@@ -13,7 +13,7 @@
   if (global.byCODEviewer?.initialized) return;
 
   // ===== METADATA =====
-  byCODEviewer.VERSION = "2.8"; // 2026-12-11
+  byCODEviewer.VERSION = "2.9"; // 2026-12-22
   // Mirrored helpers are checked by code.view/.github/scripts/check-family.mjs.
   const COMPONENT_NAME = "CODE.view";
   const THEME_FILE = "code";
