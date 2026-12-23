@@ -41,7 +41,7 @@ function checkHelpers(projects, names) {
   }
 }
 
-checkHelpers(FAMILY, ["readSource", "node", "warnMissingThemes", "getLocalTheme", "setLocalTheme", "applyAppearance", "syncMotion", "createThemeButton"]);
+checkHelpers(FAMILY, ["readSource", "node", "warnMissingThemes", "getLocalTheme", "setLocalTheme", "applyAppearance", "syncMotion", "fadeTheme", "createThemeButton"]);
 checkHelpers(VIEWERS, ["applyContentAppearance", "createThemeToggle", "createFontSizeControls"]);
 checkHelpers(["code", "csv", "json", "log", "xml", "yaml"], ["createCopyButton", "mountControls"]);
 checkHelpers(["diff", "md"], ["syncCopyShift", "listenForCopyShift"]);

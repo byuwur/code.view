@@ -437,7 +437,7 @@ For other host pages, call `highlight(source, language)` and insert its fragment
 
 | Option             | Default             | Behavior                                                                                                                                                   |
 | ------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animations`       | `true`              | Animate controls, disclosures and theme backgrounds. Overrides the system motion preference.                                                               |
+| `animations`       | `true`              | Animate controls, disclosures and theme switches. Overrides the system motion preference.                                                                  |
 | `appearAnimation`  | `false`             | Fade the viewer in on each render when `animations` is enabled. Initial rendering remains immediate by default.                                            |
 | `toolbar`          | `true`              | Show the viewer header; secondary tools are configured separately.                                                                                         |
 | `credits`          | `true`              | Show attribution in the header.                                                                                                                            |

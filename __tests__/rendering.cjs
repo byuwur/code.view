@@ -46,7 +46,7 @@ test("CODE library", { timeout: 30000 }, async (t) => {
     const result = await page.evaluate(async () => {
       const host = document.body.appendChild(document.createElement("div"));
       host.dataset.theme = "light";
-      const viewer = byCODEviewer(host, "example");
+      const viewer = byCODEviewer(host, "example", { animations: false });
       await viewer.ready;
       const toggle = host.querySelector(".byVIEWthemeToggle");
       const mode = () => [host.dataset.theme, host.classList.contains("light"), host.classList.contains("dark")];
@@ -63,6 +63,31 @@ test("CODE library", { timeout: 30000 }, async (t) => {
       return { attributeOnly, combined, named };
     });
     assert.deepEqual(result, { attributeOnly: ["dark", false, false], combined: ["dark", false, true], named: ["github", true, false] });
+  });
+
+  await t.test("rapid theme clicks and newer appearance settings win before capture", async () => {
+    const result = await page.evaluate(async () => {
+      const host = document.body.appendChild(document.createElement("div"));
+      const viewer = byCODEviewer(host, "example", { theme: "light" });
+      await viewer.ready;
+      const toggle = host.querySelector(".byVIEWthemeToggle");
+      const active = () => host.activeViewTransition || document.activeViewTransition;
+      toggle.click();
+      toggle.click();
+      await active()?.finished;
+      const cancelled = host.classList.contains("light");
+      toggle.click();
+      viewer.setOptions({ theme: "light", palette: "github" });
+      await active()?.finished;
+      const explicit = host.matches('.light[data-theme="github"]');
+      viewer.setOptions({ palette: "high-contrast" });
+      toggle.click();
+      const immediate = !active() && host.matches('.dark[data-theme="high-contrast"]');
+      viewer.destroy();
+      host.remove();
+      return { cancelled, explicit, immediate };
+    });
+    assert.deepEqual(result, { cancelled: true, explicit: true, immediate: true });
   });
 
   await t.test("controls enabled after mounting use the current settings", async () => {
