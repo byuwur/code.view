@@ -569,12 +569,14 @@
   };
 
   // ===== PARSING =====
-  // Resolve supported aliases; unknown names deliberately fall back to uncolored source.
+  /** Resolve aliases and fall back to uncolored source for an unknown language. */
   const languageName = (value) => {
     const name = String(value ?? "plain")
       .trim()
       .toLowerCase();
-    return Object.hasOwn(ALIASES, name) ? ALIASES[name] : byCODEviewer.languages.includes(name) ? name : "plain";
+    if (Object.hasOwn(ALIASES, name)) return ALIASES[name];
+    if (byCODEviewer.languages.includes(name)) return name;
+    return "plain";
   };
   const token = (type, text) => ({ type, text });
   // Quotes own comment markers and escaped delimiters until the matching language-specific close.
@@ -612,8 +614,14 @@
     return i < 0 ? end : Math.min(i, end);
   };
 
-  // Tokenization consumes original slices once; strings/comments own their contents before keyword matching.
-  // Yield original source slices while carrying lexical context across lines and nested templates.
+  /** Distinguish hash comments from PHP attributes and literal hashes in Bash or YAML. */
+  const startsHashComment = (source, i, language) => {
+    if (language === "php") return source[i + 1] !== "[";
+    if (language === "bash" || language === "yaml") return i === 0 || /[\s;|&(]/.test(source[i - 1]);
+    return true;
+  };
+
+  /** Yield original source slices while carrying lexical context across lines and nested templates. */
   function* scriptTokens(source, language, start = 0, end = source.length, stop = "", depth = 0) {
     const profile = PROFILES[language];
     const { singleQuotes = true } = profile;
@@ -644,7 +652,10 @@
               const to = lineEnd(source, i, end);
               const line = withoutCR(source.slice(i, to));
               i = to < end ? to + 1 : to;
-              if ((here.indent ? line.trimStart() : here.tabs ? line.replace(/^\t+/, "") : line) === here.label) break;
+              let label = line;
+              if (here.indent) label = line.trimStart();
+              else if (here.tabs) label = line.replace(/^\t+/, "");
+              if (label === here.label) break;
             }
             yield token("string", source.slice(from, i));
           }
@@ -715,7 +726,7 @@
       } else if (
         (profile.slashComments && char === "/" && next === "/") ||
         (profile.dashComments && char === "-" && next === "-") ||
-        (profile.hashComments && char === "#" && (language === "php" ? next !== "[" : ["bash", "yaml"].includes(language) ? i === 0 || /[\s;|&(]/.test(source[i - 1]) : true)) ||
+        (profile.hashComments && char === "#" && startsHashComment(source, i, language)) ||
         profile.lineComments.some((opening) => source.startsWith(opening, i)) ||
         (profile.lineStartComments &&
           !source.slice(source.lastIndexOf("\n", i - 1) + 1, i).trim() &&
@@ -964,7 +975,8 @@
             yield token("attribute", source.slice(from, i));
           }
         }
-        nesting += opening[1] ? -1 : selfClosing ? 0 : 1;
+        if (opening[1]) nesting--;
+        else if (!selfClosing) nesting++;
         if (nesting <= 0) return i;
       } else {
         i++;
@@ -984,7 +996,9 @@
       let type = "plain";
       if (language === "diff") {
         // Classify diff headers before ordinary additions and deletions because file headers also start with plus or minus.
-        type = ["@@", "diff ", "index ", "---", "+++"].some((prefix) => line.startsWith(prefix)) ? "keyword" : line.startsWith("+") ? "string" : line.startsWith("-") ? "comment" : "plain";
+        if (["@@", "diff ", "index ", "---", "+++"].some((prefix) => line.startsWith(prefix))) type = "keyword";
+        else if (line.startsWith("+")) type = "string";
+        else if (line.startsWith("-")) type = "comment";
       } else if (/^\s*(`{3,}|~{3,})/.test(line)) {
         const fence = line.match(/^\s*(`{3,}|~{3,})/)[1];
         i = end < source.length ? end + 1 : end;
@@ -1019,18 +1033,26 @@
     }
   }
 
-  // Scan tags and raw script/style regions; embedded source keeps its original character positions.
+  /** Scan tags and embedded script or style regions without changing source positions. */
   function* markupTokens(source, language) {
     let i = 0;
     while (i < source.length) {
       const begin = i;
-      if (source.startsWith("<!--", i) || source.startsWith("<![CDATA[", i) || source.startsWith("<?", i) || source.startsWith("<!", i)) {
-        const comment = source.startsWith("<!--", i),
-          cdata = source.startsWith("<![CDATA[", i);
-        const delimiter = comment ? "-->" : cdata ? "]]>" : source.startsWith("<?", i) ? "?>" : ">";
+      if (source.startsWith("<!", i) || source.startsWith("<?", i)) {
+        let type = "tag";
+        let delimiter = ">";
+        if (source.startsWith("<?", i)) delimiter = "?>";
+        if (source.startsWith("<!--", i)) {
+          type = "comment";
+          delimiter = "-->";
+        }
+        if (source.startsWith("<![CDATA[", i)) {
+          type = "string";
+          delimiter = "]]>";
+        }
         const close = source.indexOf(delimiter, i + 2);
         i = close < 0 ? source.length : close + delimiter.length;
-        yield token(comment ? "comment" : cdata ? "string" : "tag", source.slice(begin, i));
+        yield token(type, source.slice(begin, i));
       } else if (source[i] === "<" && /^<\/?[A-Za-z_:]/.test(source.slice(i))) {
         const opening = source.slice(i).match(/^<(\/?)([\w:.-]+)/),
           name = opening[2].toLowerCase();
@@ -1397,22 +1419,20 @@
     return state.api;
   }
 
-  // Yield original slices, including whitespace. Validation runs when the iterator is consumed.
-  // Return a lazy token stream; input and resource-limit errors occur when iteration advances.
+  /**
+   * Yield original source slices, including whitespace, in reading order.
+   * Type and resource limit errors surface when the iterator advances.
+   */
   byCODEviewer.tokenize = function* (source, language) {
     if (typeof source !== "string") throw new TypeError("Code source must be a string.");
     if (source.length > 2000000 || source.split("\n").length > 20000) throw new RangeError("Code exceeds 2 million characters or 20,000 lines.");
     const name = languageName(language);
-    const iterator =
-      name === "plain"
-        ? [token("plain", source)]
-        : name === "php"
-          ? phpTokens(source)
-          : ["html", "xml"].includes(name)
-            ? markupTokens(source, name)
-            : ["markdown", "diff"].includes(name)
-              ? textTokens(source, name)
-              : scriptTokens(source, name);
+    let iterator;
+    if (name === "plain") iterator = [token("plain", source)];
+    else if (name === "php") iterator = phpTokens(source);
+    else if (name === "html" || name === "xml") iterator = markupTokens(source, name);
+    else if (name === "markdown" || name === "diff") iterator = textTokens(source, name);
+    else iterator = scriptTokens(source, name);
     let count = 0;
     for (const part of iterator) {
       if (++count > 100000) throw new RangeError("Code exceeds 100,000 lexical tokens.");
